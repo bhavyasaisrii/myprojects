@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Number Game</title>
+    <style>
+        .screen { display: none; padding: 20px; }
+        .screen.active { display: block; }
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; }
+        button { padding: 10px 20px; margin: 10px; }
+        input { padding: 10px; margin: 10px; }
+    </style>
+</head>
+<body>
+    <!-- Screen 1: Login -->
+    <div id="screen1" class="screen active">
+        <h1>🎮 Number Guessing Game</h1>
+        <p>Enter your name to play:</p>
+        <input type="text" id="username" placeholder="Your name">
+        <br>
+        <button onclick="goToScreen(2)">PLAY GAME</button>
+    </div>
+
+    <!-- Screen 2: Lobby -->
+    <div id="screen2" class="screen">
+        <h1>Welcome <span id="displayname"></span>!</h1>
+        <button onclick="createRoom()">CREATE ROOM</button>
+        <button onclick="goToScreen(3)">JOIN ROOM</button>
+        <br><br>
+        <button onclick="goToScreen(1)">← BACK</button>
+    </div>
+
+    <!-- Screen 3: Join Room -->
+    <div id="screen3" class="screen">
+        <h1>Join Room</h1>
+        <p>Enter room code:</p>
+        <input type="text" id="joincode" placeholder="Room code">
+        <br>
+        <button onclick="joinRoom()">JOIN</button>
+        <br><br>
+        <button onclick="goToScreen(2)">← BACK</button>
+    </div>
+
+    <!-- Screen 4: Room -->
+    <div id="screen4" class="screen">
+        <h1>Room: <span id="roomcode"></span></h1>
+        <p>Players: <span id="playercount">1</span>/2</p>
+        <p>Status: <span id="roomstatus">Waiting for players</span></p>
+        <button id="startbtn" onclick="startGame()" disabled>START GAME</button>
+        <br><br>
+        <button onclick="leaveRoom()">LEAVE ROOM</button>
+    </div>
+
+    <!-- Screen 5: Game -->
+    <div id="screen5" class="screen">
+        <h1>🎮 Enter Your Guess</h1>
+        <p>Guess a number between 1-100:</p>
+        <input type="number" id="guess" min="1" max="100" placeholder="Your guess">
+        <br>
+        <button onclick="submitGuess()">SUBMIT GUESS</button>
+    </div>
+
+    <!-- Screen 6: Results -->
+    <div id="screen6" class="screen">
+        <h1>🏆 Results</h1>
+        <p>Secret Number: <span id="secret"></span></p>
+        <p>Your Guess: <span id="yourguess"></span></p>
+        <p id="resultmsg"></p>
+        <br>
+        <button onclick="playAgain()">PLAY AGAIN</button>
+        <button onclick="goToScreen(2)">LOBBY</button>
+    </div>
+
+    <script>
+        // Global variables
+        let currentScreen = 1;
+        let playerName = "";
+        let roomCode = "";
+        let secretNumber = 0;
+        let playerGuess = 0;
+
+        // Navigation function
+        function goToScreen(screenNum) {
+            console.log("Going to screen:", screenNum);
+            
+            // Hide all screens
+            for(let i = 1; i <= 6; i++) {
+                document.getElementById('screen' + i).classList.remove('active');
+            }
+            
+            // Show target screen
+            document.getElementById('screen' + screenNum).classList.add('active');
+            currentScreen = screenNum;
+            console.log("Now on screen:", currentScreen);
+        }
+
+        // Screen 1: Login
+        document.getElementById('username').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.querySelector('#screen1 button').click();
+            }
+        });
+
+        // Screen 2: Lobby functions
+        function createRoom() {
+            playerName = document.getElementById('username').value.trim();
+            if (!playerName) {
+                alert('Please enter your name first');
+                return;
+            }
+            
+            document.getElementById('displayname').textContent = playerName;
+            
+            // Generate room code
+            roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+            document.getElementById('roomcode').textContent = roomCode;
+            
+            goToScreen(4);
+        }
+
+        function joinRoom() {
+            const code = document.getElementById('joincode').value.trim().toUpperCase();
+            if (!code) {
+                alert('Please enter a room code');
+                return;
+            }
+            
+            playerName = document.getElementById('username').value.trim();
+            if (!playerName) {
+                alert('Please enter your name first');
+                return;
+            }
+            
+            document.getElementById('displayname').textContent = playerName;
+            roomCode = code;
+            document.getElementById('roomcode').textContent = roomCode;
+            
+            // Simulate room with 2 players ready
+            document.getElementById('playercount').textContent = '2';
+            document.getElementById('startbtn').disabled = false;
+            document.getElementById('roomstatus').textContent = 'Ready to start';
+            
+            goToScreen(4);
+        }
+
+        // Screen 4: Room functions
+        function startGame() {
+            // Generate secret number
+            secretNumber = Math.floor(Math.random() * 100) + 1;
+            console.log('Secret number:', secretNumber);
+            goToScreen(5);
+        }
+
+        function leaveRoom() {
+            goToScreen(2);
+        }
+
+        // Screen 5: Game functions
+        function submitGuess() {
+            const guessInput = document.getElementById('guess');
+            const guess = parseInt(guessInput.value);
+            
+            if (isNaN(guess) || guess < 1 || guess > 100) {
+                alert('Please enter a number between 1-100');
+                return;
+            }
+            
+            playerGuess = guess;
+            guessInput.value = '';
+            
+            // Calculate result
+            const difference = Math.abs(guess - secretNumber);
+            
+            document.getElementById('secret').textContent = secretNumber;
+            document.getElementById('yourguess').textContent = guess;
+            
+            if (difference === 0) {
+                document.getElementById('resultmsg').innerHTML = 
+                    '<strong>PERFECT GUESS! YOU WIN!</strong>';
+            } else if (difference <= 5) {
+                document.getElementById('resultmsg').innerHTML = 
+                    `<strong>Excellent! You were ${difference} away!</strong>`;
+            } else if (difference <= 15) {
+                document.getElementById('resultmsg').innerHTML = 
+                    `<strong>Good guess! You were ${difference} away</strong>`;
+            } else {
+                document.getElementById('resultmsg').innerHTML = 
+                    `<strong>Try again! You were ${difference} away</strong>`;
+            }
+            
+            goToScreen(6);
+        }
+
+        // Screen 6: Results functions
+        function playAgain() {
+            goToScreen(4);
+        }
+
+        console.log("Game loaded and ready!");
+    </script>
+</body>
+</html>

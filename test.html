@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Navigation</title>
+    <style>
+        .screen { display: none; }
+        .screen.active { display: block; }
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        button { padding: 10px 20px; margin: 10px; }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+        <h1>Login Screen</h1>
+        <input type="text" id="playerName" placeholder="Enter name">
+        <button id="loginBtn">Login</button>
+    </div>
+
+    <!-- Lobby Screen -->
+    <div id="lobbyScreen" class="screen">
+        <h1>Lobby Screen</h1>
+        <p>Welcome <span id="displayName"></span>!</p>
+        <button onclick="showScreen('login')">Back to Login</button>
+    </div>
+
+    <script>
+        const screens = {
+            login: document.getElementById('loginScreen'),
+            lobby: document.getElementById('lobbyScreen')
+        };
+
+        const elements = {
+            playerName: document.getElementById('playerName'),
+            loginBtn: document.getElementById('loginBtn'),
+            displayName: document.getElementById('displayName')
+        };
+
+        function showScreen(screenName) {
+            console.log('Showing screen:', screenName);
+            Object.values(screens).forEach(screen => screen.classList.remove('active'));
+            screens[screenName].classList.add('active');
+        }
+
+        elements.loginBtn.addEventListener('click', () => {
+            const name = elements.playerName.value.trim();
+            if (!name) {
+                alert('Please enter name');
+                return;
+            }
+            elements.displayName.textContent = name;
+            showScreen('lobby');
+        });
+
+        console.log('Test page loaded');
+        console.log('Screens:', screens);
+        console.log('Elements:', elements);
+    </script>
+</body>
+</html>
